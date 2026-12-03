@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #f6f5f1;
+  --color-paper-deep: #edebe4;
+  --color-ink: #0b1120;
+  --color-ink-soft: #151d31;
+  --color-line: #dedcd3;
+  --color-muted: #596173;
+  --color-accent: #0a7a55;
+  --color-accent-bright: #3ddc97;
+  --color-accent-soft: #e1f4ea;
+
+  --shadow-card: 0 1px 0 rgb(11 17 32 / 0.04), 0 14px 32px -14px rgb(11 17 32 / 0.14);
+  --shadow-float: 0 28px 60px -24px rgb(11 17 32 / 0.3);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-instrument), Georgia, serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-accent-bright);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring, var(--color-accent));
+    outline-offset: 3px;
+  }
+
+  .on-dark {
+    --ring: var(--color-accent-bright);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Serif italic accent used for one or two words in headlines */
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-size: 1.08em;
+  }
+
+  /* Faint engineering grid behind the hero */
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(11 17 32 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(11 17 32 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 70% 25%, #000 25%, transparent 75%);
+    mask-image: radial-gradient(ellipse 75% 65% at 70% 25%, #000 25%, transparent 75%);
+  }
+
+  .dot-bg-dark {
+    background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* FAQ accordion (native <details>, no JS) */
+  details > summary {
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(61 220 151 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(61 220 151 / 0);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Load-in animation for above-the-fold content (works without JS) */
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.2s 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.pulse-dot {
+  animation: pulse-dot 2s ease-out infinite;
+}
+
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 1.4s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/*
+ * Scroll reveal. Elements only start hidden when scripting is enabled and the
+ * visitor has not asked for reduced motion, so content is never lost.
+ * <ScrollReveal /> adds .is-visible as elements enter the viewport.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--delay, 0ms);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .float,
+  .pulse-dot,
+  .grow-x {
+    animation: none;
+  }
+
+  .draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
